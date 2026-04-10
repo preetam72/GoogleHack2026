@@ -62,7 +62,7 @@ Keep in mind these platform-specific scam indicators during your analysis:
 - Social Media: Fake giveaways + impersonation + investment scams.
 `;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
     const prompt = SCAM_DETECTION_SYSTEM_PROMPT + "\n" + PLATFORM_SPECIFIC_INSTRUCTIONS + "\n\nContent:\n" + userInput;
 
     const result = await model.generateContent(prompt);
@@ -120,7 +120,7 @@ Keep in mind these platform-specific scam indicators during your analysis:
 export async function askAIAssistant(question) {
   console.log("API KEY:", import.meta.env.VITE_GEMINI_API_KEY);
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
     const systemPrompt = "You are an AI education assistant on the ScamShield platform. Help users identify scams, learn about online safety, and provide cybersecurity best practices. Keep answers concise, actionable, and friendly.\nUser Question: ";
     const result = await model.generateContent(systemPrompt + question);
     return result.response.text();
@@ -148,7 +148,7 @@ Return the result in exact JSON format (No markdown backticks around the json, j
 }
 `;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
     const result = await model.generateContent(PROMPT);
     const responseText = result.response.text();
     const jsonMatch = responseText.match(/\{[\s\S]*?\}/);

@@ -5,9 +5,7 @@ import ScamDetection from './pages/ScamDetection';
 import ReportScam from './pages/ReportScam';
 import ThreatDashboard from './pages/ThreatDashboard';
 import LearnScams from './pages/LearnScams';
-import HowItWorks from './pages/HowItWorks';
 import AboutProject from './pages/AboutProject';
-import './App.css';
 
 function App() {
   return (
@@ -18,7 +16,6 @@ function App() {
         <Route path="report" element={<ReportScam />} />
         <Route path="dashboard" element={<ThreatDashboard />} />
         <Route path="learn" element={<LearnScams />} />
-        <Route path="how-it-works" element={<HowItWorks />} />
         <Route path="about" element={<AboutProject />} />
       </Route>
     </Routes>

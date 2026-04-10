@@ -1,237 +1,223 @@
 import { useState } from 'react';
-import { Shield, ScanSearch, AlertTriangle, ShieldCheck, Globe, ArrowRight, Activity } from 'lucide-react';
+import { Shield, Search, Lock, Zap, Clock, AlertTriangle, ShieldCheck, Play, ArrowRight, Activity, Mail, MessageSquare, Globe, Hash } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function Home() {
-  const [messageVal, setMessageVal] = useState('');
-  const [urlVal, setUrlVal] = useState('');
-  const [platformVal, setPlatformVal] = useState('Unknown Channel');
+  const [activeTab, setActiveTab] = useState('SMS');
+  const [scanContent, setScanContent] = useState('');
   const navigate = useNavigate();
 
+  const handleScan = (e) => {
+    e.preventDefault();
+    if (scanContent.trim()) {
+      navigate('/scan', { state: { contentToScan: scanContent, platformChannel: activeTab } });
+    }
+  };
+
+  const handleSampleTest = (sampleText) => {
+    setScanContent(sampleText);
+  };
+
+  const threatFeed = [
+    { time: '2 mins ago', platform: 'Email', message: 'Netflix subscription suspended', status: 'Dangerous' },
+    { time: '5 mins ago', platform: 'Website', message: 'Fake bank login link', status: 'Suspicious' },
+    { time: '12 mins ago', platform: 'SMS', message: 'Delivery scam SMS (Action required)', status: 'Dangerous' },
+    { time: '18 mins ago', platform: 'Social Media', message: 'Crypto giveaway double return scheme', status: 'Suspicious' },
+  ];
+
   return (
-    <div style={{ maxWidth: '900px', margin: '4rem auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', paddingBottom: '0' }}>
       
-      {/* Hero Badge */}
-      <div className="animate-fade-in" style={{ 
-        display: 'inline-flex', 
-        alignItems: 'center', 
-        gap: '0.5rem', 
-        padding: '0.5rem 1rem', 
-        borderRadius: '20px', 
-        background: 'rgba(255, 107, 0, 0.1)', 
-        border: '1px solid rgba(255, 107, 0, 0.2)',
-        color: 'var(--accent-cyan)',
-        fontSize: '0.875rem',
-        fontWeight: 600,
-        marginBottom: '2rem',
-        letterSpacing: '0.05em',
-        textTransform: 'uppercase',
-      }}>
-        <Shield size={16} /> Enterprise-Grade Threat Intelligence
-      </div>
-
-      <h1 className="animate-fade-in" style={{ 
-        fontSize: '4.5rem', 
-        fontWeight: 800, 
-        marginBottom: '1.5rem', 
-        lineHeight: 1.1,
-        textAlign: 'center',
-        letterSpacing: '-0.03em',
-        color: 'var(--text-main)',
-        animationDelay: '0.1s'
-      }}>
-        Stop Digital Scams<br/>
-        <span className="text-gradient">Before They Happen</span>
-      </h1>
-      
-      <p className="animate-fade-in" style={{ 
-        fontSize: '1.25rem', 
-        color: 'var(--text-muted)', 
-        marginBottom: '3rem', 
-        maxWidth: '650px', 
-        textAlign: 'center',
-        lineHeight: 1.6,
-        animationDelay: '0.2s'
-      }}>
-        Leverage advanced AI point-in-time analysis to detect phishing, social engineering, and malicious payloads across any text or URL instantly.
-      </p>
-
-      {/* Main Scanning Interface */}
-      <div className="panel animate-fade-in" style={{ 
-        width: '100%', 
-        padding: '3rem', 
-        position: 'relative',
-        animationDelay: '0.3s'
-      }}>
-        <form onSubmit={(e) => {
-          e.preventDefault();
-          const combined = [messageVal, urlVal].filter(Boolean).join('\n\nURL: ');
-          if (combined.trim()) {
-            navigate('/scan', { state: { contentToScan: combined, platformChannel: platformVal } });
-          }
-        }} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="home-platform" style={{ color: 'var(--accent-cyan)', fontSize: '0.95rem', fontWeight: 600 }}>
-              Communication Platform
-            </label>
-            <select 
-              id="home-platform"
-              className="input-field"
-              value={platformVal}
-              onChange={(e) => setPlatformVal(e.target.value)}
-              style={{ padding: '1rem', cursor: 'pointer', appearance: 'none', fontWeight: 600 }}
-            >
-              <option value="Unknown Channel">Auto-Detect / Unknown</option>
-              <option value="SMS / Text Message">SMS / Text Message</option>
-              <option value="Email">Email</option>
-              <option value="Website / URL">Website / URL</option>
-              <option value="Social Media">Social Media</option>
-            </select>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="home-message" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontSize: '0.95rem', fontWeight: 600 }}>
-              <Globe size={16} color="var(--accent-cyan)" />
-              Suspicious Message Content
-            </label>
-            <textarea 
-              id="home-message"
-              className="input-field" 
-              placeholder="Paste suspicious SMS, Email body, or social media text here..."
-              rows={4}
-              value={messageVal}
-              onChange={(e) => setMessageVal(e.target.value)}
-              style={{ resize: 'vertical', fontSize: '1rem', lineHeight: 1.5, padding: '1.25rem' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="home-url" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontSize: '0.95rem', fontWeight: 600 }}>
-              Suspicious Link / URL
-            </label>
-            <input 
-              type="url"
-              id="home-url"
-              className="input-field" 
-              placeholder="e.g. https://secure-update-verify.com"
-              value={urlVal}
-              onChange={(e) => setUrlVal(e.target.value)}
-              style={{ fontSize: '1rem', padding: '1.25rem' }}
-            />
-          </div>
-          
-          <button 
-            type="submit" 
-            className="btn btn-primary" 
-            style={{ 
-              padding: '1.25rem', 
-              fontSize: '1.1rem',
-              width: '100%',
-              display: 'flex',
-              justifyContent: 'center',
-              letterSpacing: '0.1em',
-              marginTop: '0.5rem'
-            }}
-          >
-            <ScanSearch size={22} />
-            Scan for Scams with AI
-          </button>
-        </form>
-      </div>
-
-      {/* Feature Highlights section */}
-      <div className="animate-fade-in" style={{ 
-        marginTop: '5rem', 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
-        gap: '2rem', 
-        width: '100%',
-        textAlign: 'center',
-        animationDelay: '0.4s'
-      }}>
-        <div className="hover-elevate panel" style={{ padding: '2rem', borderTop: '4px solid var(--status-safe)' }}>
-          <div style={{ background: 'var(--status-safe-bg)', width: '64px', height: '64px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto' }}>
-             <ShieldCheck size={32} color="var(--status-safe)" />
-          </div>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.75rem', fontWeight: 700, color: 'var(--text-main)' }}>AI Scam Detection</h3>
-          <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>Identify novel phishing patterns instantly using our advanced heuristic verification models.</p>
+      {/* 1. Hero Section */}
+      <section style={{ textAlign: 'center', margin: '4rem auto', maxWidth: '800px', padding: '0 1rem' }}>
+        <div className="badge animate-fade-in" style={{
+            background: 'var(--status-safe-bg)',
+            color: 'var(--status-safe)',
+            marginBottom: '1.5rem',
+            padding: '0.5rem 1rem',
+            borderRadius: '20px'
+         }}>
+          <Shield size={14} /> AI-POWERED SECURITY
         </div>
-        <div className="hover-elevate panel" style={{ padding: '2rem', borderTop: '4px solid var(--accent-cyan)' }}>
-          <div style={{ background: 'rgba(255, 107, 0, 0.1)', width: '64px', height: '64px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto' }}>
-             <Globe size={32} color="var(--accent-cyan)" />
-          </div>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.75rem', fontWeight: 700, color: 'var(--text-main)' }}>Multi-Channel Protection</h3>
-          <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>Scan SMS payloads, raw email headers, and website URIs seamlessly from one interface.</p>
-        </div>
-        <div className="hover-elevate panel" style={{ padding: '2rem', borderTop: '4px solid var(--accent-blue)' }}>
-          <div style={{ background: 'rgba(255, 157, 0, 0.1)', width: '64px', height: '64px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto' }}>
-            <Activity size={32} color="var(--accent-blue)" />
-          </div>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.75rem', fontWeight: 700, color: 'var(--text-main)' }}>Threat Intelligence Dashboard</h3>
-          <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>Monitor real-time Community Scam Reporting streams via the global cybersecurity tracking map.</p>
-        </div>
-      </div>
-
-      {/* Live Statistics */}
-      <div className="animate-fade-in" style={{
-        marginTop: '5rem',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexWrap: 'wrap',
-        gap: '4rem',
-        width: '100%',
-        padding: '3.5rem',
-        background: 'var(--bg-deep)',
-        borderRadius: '16px',
-        border: '1px solid var(--border-subtle)',
-        boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)',
-        animationDelay: '0.5s'
-      }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '3rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0em' }}>1M+</div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, marginTop: '0.5rem' }}>Scams Detected</div>
-        </div>
-        <div style={{ width: '1px', height: '60px', background: 'var(--border-subtle)', display: window.innerWidth > 768 ? 'block' : 'none' }}></div>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '3rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0em' }}>14.2k</div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, marginTop: '0.5rem' }}>Users Protected</div>
-        </div>
-        <div style={{ width: '1px', height: '60px', background: 'var(--border-subtle)', display: window.innerWidth > 768 ? 'block' : 'none' }}></div>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '3rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0em' }}>5.1k</div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, marginTop: '0.5rem' }}>Reports Submitted</div>
-        </div>
-      </div>
-
-      {/* Call to Action */}
-      <div className="panel animate-fade-in" style={{
-        marginTop: '5rem',
-        width: '100%',
-        padding: '4rem 2rem',
-        textAlign: 'center',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        background: 'linear-gradient(to top right, rgba(255, 107, 0, 0.05), rgba(255, 157, 0, 0.05))',
-        border: '1px solid rgba(255, 107, 0, 0.1)',
-        animationDelay: '0.6s'
-      }}>
-        <Activity size={48} color="var(--accent-cyan)" style={{ filter: 'drop-shadow(0 0 15px rgba(6, 182, 212, 0.5))', marginBottom: '1.5rem' }} />
-        <h2 style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: '1rem', color: 'var(--text-main)' }}>Join the Cybersecurity Frontline</h2>
-        <p style={{ fontSize: '1.1rem', color: 'var(--text-muted)', maxWidth: '600px', marginBottom: '2.5rem', lineHeight: 1.6 }}>
-          Protect your organization from sophisticated phishing campaigns and AI-generated social engineering attacks. Explore the architecture behind ScamShield or view global intelligence trends.
+        
+        <h1 className="animate-fade-in" style={{
+            fontSize: '4rem',
+            fontWeight: 800,
+            lineHeight: 1.1,
+            color: 'var(--text-main)',
+            marginBottom: '1.5rem',
+            letterSpacing: '-0.02em',
+            animationDelay: '0.1s'
+        }}>
+          Detect Scams in <span style={{ color: 'var(--accent-primary)' }}>Seconds</span> with AI
+        </h1>
+        
+        <p className="animate-fade-in" style={{
+            fontSize: '1.2rem',
+            color: 'var(--text-muted)',
+            lineHeight: 1.6,
+            maxWidth: '650px',
+            margin: '0 auto',
+            animationDelay: '0.2s'
+        }}>
+          Analyze messages, emails, and links instantly using AI-powered threat detection. Stay one step ahead of digital deception.
         </p>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button onClick={() => navigate('/dashboard')} className="btn btn-primary" style={{ padding: '1rem 2rem' }}>
-            View Threat Intelligence <ArrowRight size={18} />
-          </button>
-          <button onClick={() => navigate('/how-it-works')} className="btn btn-secondary" style={{ padding: '1rem 2rem' }}>
-            Explore Architecture
+      </section>
+
+      {/* 2. Main Content Section (Two-column) */}
+      <section className="animate-fade-in" style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', 
+          gap: '2rem', 
+          maxWidth: '1200px', 
+          width: '100%', 
+          padding: '0 2rem', 
+          margin: '0 auto 6rem',
+          animationDelay: '0.3s'
+      }}>
+        
+        {/* LEFT SIDE: Scanner Card */}
+        <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+          
+          <div style={{ display: 'flex', borderBottom: '1px solid var(--border-color)', marginBottom: '1.5rem' }}>
+            {['SMS', 'Email', 'Website', 'Social Media'].map(tab => (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '1rem',
+                  fontSize: '0.95rem',
+                  fontWeight: 600,
+                  color: activeTab === tab ? 'var(--accent-primary)' : 'var(--text-muted)',
+                  borderBottom: activeTab === tab ? '2px solid var(--accent-primary)' : '2px solid transparent',
+                  cursor: 'pointer',
+                  flex: 1,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                {tab === 'SMS' && <MessageSquare size={16} />}
+                {tab === 'Email' && <Mail size={16} />}
+                {tab === 'Website' && <Globe size={16} />}
+                {tab === 'Social Media' && <Hash size={16} />}
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleScan} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+            <textarea
+              className="input-field"
+              placeholder="Paste your suspicious message, email content, or URL here..."
+              rows={6}
+              value={scanContent}
+              onChange={(e) => setScanContent(e.target.value)}
+              style={{ resize: 'none', marginBottom: '1rem', flex: 1 }}
+            />
+            
+            <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 500 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Lock size={14} /> No data stored</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><ShieldCheck size={14} /> Privacy protected</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Zap size={14} /> Real-time analysis</span>
+            </div>
+
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1.25rem', fontSize: '1.05rem', borderRadius: '8px' }}>
+              <Search size={20} /> Scan for Scams
+            </button>
+          </form>
+
+          <div style={{ marginTop: '2rem' }}>
+            <p style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '0.75rem' }}>Sample Test Scenarios</p>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button onClick={() => handleSampleTest('URGENT: Your Bank Account has been locked. Click here to verify your identity: http://bank-secure-auth.com')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }}>
+                <Play size={14} /> Try Bank Scam
+              </button>
+              <button onClick={() => handleSampleTest('Congratulations! You have won $10,000 in the Global Lottery. Reply YES to claim.')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }}>
+                <Play size={14} /> Try Lottery Scam
+              </button>
+              <button onClick={() => handleSampleTest('USPS: Your package delivery failed due to unpaid shipping fee of $1.99. Pay here: http://usps-tracking-failed.com')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }}>
+                <Play size={14} /> Try Delivery Scam
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        {/* RIGHT SIDE: Threat Feed Card */}
+        <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '2rem' }}>
+            <div>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.25rem' }}>Live Global Threat Feed</h2>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent-primary)', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                <Activity size={14} /> REAL-TIME AI MONITORING
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', flex: 1 }}>
+            {threatFeed.map((item, index) => (
+              <div key={index} style={{ padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px', background: '#FFFFFF' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                    <Clock size={14} /> {item.time} &bull; {item.platform}
+                  </div>
+                  <span className={`badge ${item.status === 'Dangerous' ? 'badge-dangerous' : 'badge-warning'}`}>
+                    {item.status === 'Dangerous' ? <AlertTriangle size={12} /> : <Shield size={12} />}
+                    {item.status}
+                  </span>
+                </div>
+                <p style={{ fontSize: '0.95rem', color: 'var(--text-main)', fontWeight: 500 }}>
+                  "{item.message}"
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <button onClick={() => navigate('/dashboard')} className="btn btn-outline" style={{ width: '100%', marginTop: '1.5rem', justifyContent: 'center' }}>
+            Explore Intelligence Hub <ArrowRight size={16} />
           </button>
         </div>
-      </div>
+
+      </section>
+
+      {/* 4. Feature Banner Section */}
+      <section className="animate-fade-in" style={{ 
+          width: '100%', 
+          background: 'linear-gradient(135deg, #1A1A1A, #3A1A05)', 
+          padding: '5rem 2rem', 
+          color: '#FFFFFF',
+          textAlign: 'center',
+          animationDelay: '0.4s'
+      }}>
+        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+          <h2 style={{ fontSize: '3rem', fontWeight: 800, marginBottom: '1.5rem', letterSpacing: '-0em' }}>
+            The Future of Digital Safety
+          </h2>
+          <p style={{ fontSize: '1.25rem', color: '#E0E0E0', lineHeight: 1.6 }}>
+            Our neural network is trained on 500 million verified scam messages to protect you in real-time.
+          </p>
+        </div>
+      </section>
+
+      {/* 5. Footer */}
+      <footer style={{ width: '100%', borderTop: '1px solid var(--border-color)', padding: '2rem', background: '#FFFFFF' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontWeight: 600 }}>
+             <Shield size={20} color="var(--accent-primary)" /> ScamShield AI <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: '1rem', fontSize: '0.9rem' }}>© 2026 Protecting digital citizens.</span>
+          </div>
+          <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+            <a href="#" style={{ hover: { color: 'var(--accent-primary)' } }}>Privacy Policy</a>
+            <a href="#" style={{ hover: { color: 'var(--accent-primary)' } }}>Terms of Service</a>
+            <a href="#" style={{ hover: { color: 'var(--accent-primary)' } }}>Security Disclosure</a>
+            <a href="#" style={{ hover: { color: 'var(--accent-primary)' } }}>Contact</a>
+          </div>
+        </div>
+      </footer>
 
     </div>
   );

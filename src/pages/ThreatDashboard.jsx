@@ -1,301 +1,232 @@
 import { useState, useEffect } from 'react';
-import { Activity, ShieldBan, Link2Off, TrendingUp, Users, ShieldAlert, Hash, Radar, Globe, Radio, ChevronRight } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { dbService } from '../lib/db';
+import { Network, Activity, Users, ShieldAlert, ShieldCheck, Mail, MessageSquare, Phone, Globe, ShoppingCart, Plus, ArrowUpRight, TrendingUp, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function ThreatDashboard() {
-  const [dashboardData, setDashboardData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  
-  // Feature 1: Live Threat Feed State
   const [liveFeed, setLiveFeed] = useState([
-    { id: 1, time: '14:21', platform: 'SMS', type: 'Bank Impersonation', desc: 'Urgent OTP request claiming account blocked.' },
-    { id: 2, time: '14:18', platform: 'Email', type: 'Phishing', desc: 'Fake Amazon invoice with malicious PDF link.' },
-    { id: 3, time: '14:12', platform: 'Website', type: 'Domain Spoofing', desc: 'Suspicious login page mimicking PayPal.' },
-    { id: 4, time: '14:07', platform: 'Social Media', type: 'Giveaway Scam', desc: 'Fake crypto airdrop impersonating Elon Musk.' },
-    { id: 5, time: '14:01', platform: 'SMS', type: 'Delivery Scam', desc: 'Fake FedEx package tracking malware link.' },
+    { id: 1, platform: 'Email', title: 'Netflix Billing Error Phishing', risk: 'Critical' },
+    { id: 2, platform: 'SMS', title: 'USPS Redelivery Link', risk: 'High Risk' },
+    { id: 3, platform: 'Voice', title: 'Amazon Support Vishing', risk: 'High Risk' },
+    { id: 4, platform: 'Social Media', title: 'Crypto Giveaway Fraud', risk: 'Critical' },
+    { id: 5, platform: 'E-commerce', title: 'Fake Marketplace Listing', risk: 'Medium' },
   ]);
 
-  useEffect(() => {
-    // Simulate incoming live threats
-    const interval = setInterval(() => {
-      const threats = [
-        { p: 'SMS', t: 'Bank Impersonation', d: 'Urgent account verification link.' },
-        { p: 'Email', t: 'Phishing', d: 'Fake Netflix payment failed alert.' },
-        { p: 'Website', t: 'Fake Login', d: 'Clone of Microsoft 365 portal.' },
-        { p: 'Social Media', t: 'Impersonation', d: 'Fake customer support handle.' },
-        { p: 'SMS', t: 'Delivery Scam', d: 'Unpaid postal customs fee text.' },
-      ];
-      const now = new Date();
-      const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-      
-      const randomThreat = threats[Math.floor(Math.random() * threats.length)];
-      
-      const newThreat = {
-        id: Date.now(),
-        time: timeStr,
-        platform: randomThreat.p,
-        type: randomThreat.t,
-        desc: randomThreat.d
-      };
-      
-      setLiveFeed(prev => [newThreat, ...prev].slice(0, 15)); // Keep last 15
-    }, 8500);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await dbService.getDashboardAnalytics();
-        setDashboardData(data);
-      } catch (err) {
-        console.error("Failed to load dashboard data", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
-  if (isLoading || !dashboardData) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', color: 'var(--accent-cyan)' }}>
-        <Activity className="animate-spin" size={48} />
-      </div>
-    );
-  }
-
-  const { totalDetected, commonType, commonPlatform, trendingKeywords, recentScams, timeline } = dashboardData;
-
-  const stats = [
-    { label: 'Scams Detected', value: totalDetected.toLocaleString(), icon: <ShieldBan color="var(--accent-cyan)" size={24} />, trend: 'Aggregating', color: 'var(--accent-cyan)' },
-    { label: 'Active Threats', value: '342', icon: <Link2Off color="var(--status-danger)" size={24} />, trend: 'Elevated Risk', color: 'var(--status-danger)' },
-    { label: 'Users Protected', value: '14,203', icon: <Users color="var(--status-safe)" size={24} />, trend: '+Active', color: 'var(--status-safe)' },
-    { label: 'Reports Submitted', value: '5,102', icon: <Activity color="var(--status-warning)" size={24} />, trend: 'Live Monitoring', color: 'var(--status-warning)' }
+  const reportedScams = [
+    { id: 'RS-901', date: 'Oct 24, 2024', type: 'SMS Phishing', status: 'Under Review' },
+    { id: 'RS-892', date: 'Oct 23, 2024', type: 'Email Fraud', status: 'Confirmed' },
+    { id: 'RS-877', date: 'Oct 20, 2024', type: 'Social Media', status: 'Resolved' },
   ];
 
-  const formatTimeAgo = (isoString) => {
-    const minAgo = Math.floor((new Date() - new Date(isoString)) / 60000);
-    if (minAgo < 1) return 'Just now';
-    if (minAgo < 60) return `${minAgo}m ago`;
-    return `${Math.floor(minAgo/60)}h ago`;
+  const getRiskColor = (status) => {
+    if (status.includes('Critical') || status.includes('High') || status.includes('Dangerous') || status === 'Confirmed') return 'var(--status-danger)';
+    if (status.includes('Suspicious') || status.includes('Medium') || status === 'Under Review') return 'var(--status-warning)';
+    return 'var(--status-safe)';
+  };
+
+  const getPlatformIcon = (platform) => {
+    switch(platform) {
+      case 'Email': return <Mail size={16} />;
+      case 'SMS': return <MessageSquare size={16} />;
+      case 'Voice': return <Phone size={16} />;
+      case 'Social Media': return <Globe size={16} />;
+      default: return <ShoppingCart size={16} />;
+    }
   };
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-      <header style={{ marginBottom: '2.5rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div>
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', fontWeight: 800, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Activity color="var(--accent-cyan)" size={32} />
-            Global Threat Intel
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', paddingBottom: '0' }}>
+      
+      <div style={{ width: '100%', maxWidth: '1200px', padding: '0 2rem', margin: '4rem auto 6rem' }}>
+        
+        {/* 2. Page Header */}
+        <header style={{ marginBottom: '3rem' }}>
+          <h1 className="animate-fade-in" style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
+            Intelligence Dashboard
           </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem' }}>Live telemetry network mapping global fraud and phishing vectors.</p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--status-safe)', fontWeight: 600, fontSize: '0.9rem', background: 'var(--status-safe-bg)', padding: '0.5rem 1rem', borderRadius: '20px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-          <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--status-safe)', boxShadow: '0 0 10px var(--status-safe)' }}></div>
-          Sensors Online
-        </div>
-      </header>
+          <p className="animate-fade-in" style={{ color: 'var(--text-muted)', fontSize: '1.1rem', animationDelay: '0.1s' }}>
+            Real-time surveillance of the global threat landscape.
+          </p>
+        </header>
 
-      {/* KPI Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
-        {stats.map((stat, i) => (
-          <div key={i} className="panel hover-elevate" style={{ padding: '1.5rem', borderTop: `2px solid ${stat.color}` }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-              <div style={{ background: 'var(--bg-deep)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)' }}>
-                {stat.icon}
-              </div>
-              <span style={{ fontSize: '0.8rem', color: stat.color, fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.25rem 0.5rem', background: `rgba(${stat.color === 'var(--status-danger)' ? '239, 68, 68' : (stat.color === 'var(--accent-cyan)' ? '255, 107, 0' : (stat.color === 'var(--status-safe)' ? '16, 185, 129' : '245, 158, 11'))}, 0.1)`, borderRadius: '12px' }}>
-                <TrendingUp size={14} /> {stat.trend}
-              </span>
-            </div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '0.25rem', fontFamily: 'monospace', color: 'var(--text-main)', textShadow: `0 0 10px ${stat.color}15` }}>
-              {stat.value}
-            </div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
-              {stat.label}
+        {/* 3. Stats Cards Section */}
+        <section className="animate-fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem', animationDelay: '0.2s' }}>
+          <div className="panel" style={{ padding: '2rem' }}>
+            <div style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Scams Detected</div>
+            <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '1rem', lineHeight: 1 }}>1.2M+</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--status-safe)', fontSize: '0.85rem', fontWeight: 600 }}>
+              <ArrowUpRight size={16} /> +12% from last month
             </div>
           </div>
-        ))}
-      </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
-        
-        {/* Top Split: Live Threat Feed & Timeline Chart */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(350px, 1fr) 2fr', gap: '1.5rem', alignItems: 'stretch' }}>
-          
-          {/* Feature 1: Live Threat Feed */}
-          <div className="panel" style={{ padding: '0', display: 'flex', flexDirection: 'column', height: '380px', overflow: 'hidden' }}>
-            <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-deep)' }}>
-              <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
-                <Radar size={18} color="var(--accent-cyan)" />
-                Live Threat Feed
-              </h2>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span className="animate-pulse" style={{ color: 'var(--accent-cyan)' }}><Radio size={16} /></span>
-              </div>
+          <div className="panel" style={{ padding: '2rem' }}>
+            <div style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.5rem' }}>Active Threats</div>
+            <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '1rem', lineHeight: 1 }}>4,821</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--status-danger)', fontSize: '0.85rem', fontWeight: 600 }}>
+              <div style={{ width: '8px', height: '8px', background: 'var(--status-danger)', borderRadius: '50%' }}></div> High
             </div>
-            
-            <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', background: 'var(--bg-base)' }}>
-              {liveFeed.map((threat) => (
-                <div key={threat.id} className="animate-fade-in panel hover-elevate" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '0.75rem', fontSize: '0.85rem', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                      <span style={{ color: 'var(--accent-cyan)', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', background: 'rgba(255, 107, 0, 0.1)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
-                        {threat.platform}
-                      </span>
-                      <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{threat.type}</span>
+          </div>
+
+          <div className="panel" style={{ padding: '2rem' }}>
+            <div style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.5rem' }}>Users Protected</div>
+            <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '1rem', lineHeight: 1 }}>850k</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--status-safe)', fontSize: '0.85rem', fontWeight: 600 }}>
+              <ShieldCheck size={16} /> Verified
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Middle Section */}
+        <section className="animate-fade-in" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '1.5rem', marginBottom: '2.5rem', animationDelay: '0.3s' }}>
+          
+          {/* LEFT: Trending Scams */}
+          <div className="panel" style={{ padding: '2rem' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <TrendingUp size={20} color="var(--accent-primary)" /> Trending Scams
+            </h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {[
+                { title: 'Fake Bank Authorization SMS', desc: 'Alerts asking to verify unauthorized access.', status: 'Suspicious', icon: <MessageSquare size={18} /> },
+                { title: 'Urgent Tax Refund Phishing', desc: 'Email linking to credential harvesting domains.', status: 'Dangerous', icon: <Mail size={18} /> },
+                { title: 'Missed Parcel Notification', desc: 'Resolved malicious infrastructure routing.', status: 'Safe', icon: <Globe size={18} /> },
+              ].map((item, idx) => (
+                <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '8px', background: '#FFFFFF' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ background: 'var(--bg-card)', padding: '0.75rem', borderRadius: '8px', color: 'var(--text-muted)' }}>
+                      {item.icon}
                     </div>
-                    <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace' }}>{threat.time}</span>
+                    <div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '0.2rem' }}>{item.title}</div>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{item.desc}</div>
+                    </div>
                   </div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '0.2rem' }}>
-                    {threat.desc}
-                  </div>
+                  <span className={`badge ${item.status === 'Dangerous' ? 'badge-dangerous' : item.status === 'Suspicious' ? 'badge-warning' : 'badge-safe'}`} style={{ padding: '0.4rem 0.8rem', borderRadius: '20px' }}>
+                    {item.status}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Timeline Chart */}
-          <div className="panel" style={{ padding: '2rem', height: '380px' }}>
-            <h2 className="card-title">Threat Volume Timeline (7 Days)</h2>
-            <div style={{ width: '100%', height: '85%' }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={timeline} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorThreats" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--accent-cyan)" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="var(--accent-cyan)" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
-                  <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: 'var(--bg-deep)', borderColor: 'var(--border-subtle)', borderRadius: '8px' }}
-                    itemStyle={{ color: 'var(--accent-cyan)' }}
-                  />
-                  <Area type="monotone" dataKey="threats" stroke="var(--accent-cyan)" strokeWidth={3} fillOpacity={1} fill="url(#colorThreats)" />
-                </AreaChart>
-              </ResponsiveContainer>
+          {/* RIGHT: Threat Keywords */}
+          <div className="panel" style={{ padding: '2rem' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Search size={20} color="var(--accent-primary)" /> Threat Keywords
+            </h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1.5rem' }}>
+              {['unusual activity', 'overdue invoice', 'unauthorized login', 'crypto mining', 'urgent update', 'verify identity', 'gift card', 'shipping cost'].map((kw, i) => (
+                <span key={i} style={{ background: '#FFFFFF', border: '1px solid var(--border-color)', padding: '0.4rem 0.8rem', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)' }}>
+                  {kw}
+                </span>
+              ))}
             </div>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.5, background: 'var(--bg-card)', padding: '1rem', borderRadius: '8px' }}>
+              These keywords are appearing frequently in scam communications in the last 24 hours.
+            </p>
           </div>
-        </div>
+        </section>
 
-        {/* Feature 3: Community Scam Activity */}
-        <div className="panel" style={{ padding: '2rem', borderTop: '2px solid var(--accent-cyan)', background: 'linear-gradient(to bottom, rgba(255, 107, 0, 0.05), transparent)' }}>
-          <header style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2rem' }}>
-            <Globe color="var(--accent-cyan)" size={24} />
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 700, margin: 0 }}>Community Scam Activity</h2>
+        {/* 5. Recent Activity Section */}
+        <section className="animate-fade-in" style={{ animationDelay: '0.4s' }}>
+          <header style={{ marginBottom: '2rem' }}>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.5rem' }}>Recent Activity</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Monitoring global trends and your contributions.</p>
           </header>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '2rem' }}>
-            {/* Most Reported Scam Types */}
-            <div>
-              <h3 style={{ fontSize: '1rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem' }}>Most Reported Scam Types</h3>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}><ChevronRight size={16} color="var(--status-danger)" /> Bank impersonation</li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}><ChevronRight size={16} color="var(--status-warning)" /> Fake delivery notifications</li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}><ChevronRight size={16} color="var(--accent-cyan)" /> Crypto investment scams</li>
-              </ul>
-            </div>
-            
-            {/* Most Targeted Platforms */}
-            <div>
-              <h3 style={{ fontSize: '1rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem' }}>Most Targeted Platforms</h3>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}>
-                   <div style={{ width: '8px', height: '8px', background: 'var(--accent-cyan)', borderRadius: '50%' }}></div> SMS (42%)
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}>
-                   <div style={{ width: '8px', height: '8px', background: 'var(--accent-blue)', borderRadius: '50%' }}></div> Email (35%)
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}>
-                   <div style={{ width: '8px', height: '8px', background: 'var(--status-warning)', borderRadius: '50%' }}></div> Social Media (15%)
-                </li>
-                <li style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem' }}>
-                   <div style={{ width: '8px', height: '8px', background: 'var(--text-muted)', borderRadius: '50%' }}></div> Websites (8%)
-                </li>
-              </ul>
-            </div>
-            
-            {/* Trending Scam Keywords */}
-            <div>
-              <h3 style={{ fontSize: '1rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem' }}>Trending Scam Keywords</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {['verify account', 'urgent action', 'claim reward', 'payment failed'].map((kw, i) => (
-                  <span key={i} style={{ background: 'var(--bg-deep)', border: '1px solid var(--border-subtle)', padding: '0.4rem 0.8rem', borderRadius: '4px', fontSize: '0.85rem', fontFamily: 'monospace', color: 'var(--text-main)' }}>
-                    {kw}
-                  </span>
-                ))}
-              </div>
-            </div>
-            
-            {/* Most Impersonated Brands */}
-            <div>
-              <h3 style={{ fontSize: '1rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem' }}>Most Impersonated Brands</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {['Amazon', 'SBI Bank', 'PayPal', 'FedEx', 'Microsoft'].map((brand, i) => (
-                  <span key={i} style={{ background: 'rgba(255, 107, 0, 0.05)', border: '1px solid rgba(255, 107, 0, 0.2)', padding: '0.4rem 0.8rem', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--accent-cyan)' }}>
-                    {brand}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Existing Interceptions Table */}
-        <div className="panel" style={{ padding: '2rem' }}>
-          <h2 className="card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>Recent System Interceptions</span>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Historical Data Dump</span>
-          </h2>
-          
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  <th style={{ padding: '1rem', fontWeight: 600 }}>Event ID</th>
-                  <th style={{ padding: '1rem', fontWeight: 600 }}>Signature / Vector</th>
-                  <th style={{ padding: '1rem', fontWeight: 600 }}>Origin Node</th>
-                  <th style={{ padding: '1rem', fontWeight: 600 }}>Severity Index</th>
-                  <th style={{ padding: '1rem', fontWeight: 600 }}>Timestamp (UTC)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentScams.map((report, i) => (
-                  <tr key={i} style={{ borderBottom: '1px solid var(--border-subtle)', transition: 'background 0.2s' }}>
-                    <td style={{ padding: '1rem', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{report.id}</td>
-                    <td style={{ padding: '1rem', fontWeight: 600, color: 'var(--text-main)' }}>{report.type}</td>
-                    <td style={{ padding: '1rem' }}>
-                      <span style={{ background: 'var(--bg-deep)', border: '1px solid var(--border-subtle)', padding: '0.35rem 0.6rem', borderRadius: '4px', fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
-                        {report.platform}
-                      </span>
-                    </td>
-                    <td style={{ padding: '1rem' }}>
-                      <span className={`badge badge-${report.risk?.toLowerCase() || 'warning'}`}>
-                        {report.risk === 'Dangerous' ? <ShieldAlert size={14} /> : null} {report.risk}
-                      </span>
-                    </td>
-                    <td style={{ padding: '1rem', color: 'var(--text-muted)', fontSize: '0.85rem', fontFamily: 'monospace' }}>
-                      {formatTimeAgo(report.timestamp)}
-                    </td>
-                  </tr>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+            
+            {/* LEFT: Global Threat Intelligence Feed */}
+            <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Network size={18} color="var(--accent-primary)" /> Global Threat Intelligence
+                </h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--status-safe)', background: 'var(--status-safe-bg)', padding: '0.3rem 0.6rem', borderRadius: '4px', letterSpacing: '0.05em' }}>
+                  <Activity size={12} /> LIVE FEED
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {liveFeed.map(feed => (
+                  <div key={feed.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem', background: '#FFFFFF', border: '1px solid var(--border-color)', borderRadius: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                      <div style={{ color: 'var(--text-muted)' }}>{getPlatformIcon(feed.platform)}</div>
+                      <div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '0.2rem', fontSize: '0.95rem' }}>{feed.title}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{feed.platform}</div>
+                      </div>
+                    </div>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: getRiskColor(feed.risk), background: `rgba(${feed.risk === 'Critical' ? '239, 68, 68' : feed.risk === 'Medium' ? '245, 158, 11' : '239, 68, 68'}, 0.1)`, padding: '0.3rem 0.6rem', borderRadius: '4px' }}>
+                      {feed.risk}
+                    </span>
+                  </div>
                 ))}
-                {recentScams.length === 0 && (
-                  <tr>
-                    <td colSpan="5" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                      No threats recorded yet. Perform a scan to generate intel.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+              </div>
+            </div>
+
+            {/* RIGHT: My Reported Scams Table */}
+            <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <ShieldAlert size={18} color="var(--accent-primary)" /> My Reported Scams
+              </h3>
+              
+              <div style={{ flex: 1 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      <th style={{ padding: '1rem 0.5rem', fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.85rem' }}>Date</th>
+                      <th style={{ padding: '1rem 0.5rem', fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.85rem' }}>Type</th>
+                      <th style={{ padding: '1rem 0.5rem', fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.85rem' }}>Status</th>
+                      <th style={{ padding: '1rem 0.5rem', fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.85rem' }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reportedScams.map((report, i) => (
+                      <tr key={i} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                        <td style={{ padding: '1rem 0.5rem', fontSize: '0.9rem', color: 'var(--text-main)', fontWeight: 500 }}>{report.date}</td>
+                        <td style={{ padding: '1rem 0.5rem', fontSize: '0.9rem', color: 'var(--text-main)', fontWeight: 500 }}>{report.type}</td>
+                        <td style={{ padding: '1rem 0.5rem' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', fontWeight: 600, color: getRiskColor(report.status) }}>
+                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: getRiskColor(report.status) }}></div> {report.status}
+                          </span>
+                        </td>
+                        <td style={{ padding: '1rem 0.5rem' }}>
+                          <Link to="/report" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--accent-primary)', textDecoration: 'none' }}>View Details</Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-color)' }}>
+                <Link to="/report" className="btn btn-outline" style={{ width: '100%', padding: '1rem', justifyContent: 'center' }}>
+                  Report a New Scam <Plus size={18} />
+                </Link>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+      {/* 6. Footer (Global style) */}
+      <footer style={{ width: '100%', borderTop: '1px solid var(--border-color)', padding: '2rem', background: '#FFFFFF' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontWeight: 600 }}>
+             <ShieldAlert size={20} color="var(--accent-primary)" style={{ visibility: 'hidden', position: 'absolute' }}/> {/* Dummy space */ }
+             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Network size={20} color="var(--accent-primary)"/> ScamShield AI</span> 
+             <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: '1rem', fontSize: '0.9rem' }}>© 2026 Protecting digital citizens.</span>
+          </div>
+          <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+            <Link to="#" style={{ textDecoration: 'none' }}>Privacy Policy</Link>
+            <Link to="#" style={{ textDecoration: 'none' }}>Terms of Service</Link>
+            <Link to="#" style={{ textDecoration: 'none' }}>Security Disclosure</Link>
+            <Link to="#" style={{ textDecoration: 'none' }}>Contact</Link>
           </div>
         </div>
-      </div>
+      </footer>
+
     </div>
   );
 }
