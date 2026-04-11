@@ -1,16 +1,75 @@
 import { useState } from 'react';
 import { Shield, Search, Lock, Zap, Clock, AlertTriangle, ShieldCheck, Play, ArrowRight, Activity, Mail, MessageSquare, Globe, Hash } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { dbService } from '../lib/db';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('SMS');
   const [scanContent, setScanContent] = useState('');
   const navigate = useNavigate();
 
-  const handleScan = (e) => {
+  const [isScanning, setIsScanning] = useState(false);
+
+  const handleScan = async (e) => {
     e.preventDefault();
-    if (scanContent.trim()) {
-      navigate('/scan', { state: { contentToScan: scanContent, platformChannel: activeTab } });
+    if (!scanContent.trim() || isScanning) return;
+    
+    setIsScanning(true);
+    try {
+      const response = await fetch('http://localhost:3000/scan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: scanContent }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Something went wrong');
+      }
+
+      const data = await response.json();
+      const resultText = data.result;
+      
+      const probabilityMatch = resultText.match(/Scam Probability:\s*(\d+)%/i);
+      const riskMatch = resultText.match(/Risk Level:\s*(Low|Medium|High)/i);
+      const typeMatch = resultText.match(/Scam Type:\s*(.*)/i);
+      const explanationMatch = resultText.match(/Explanation:\s*(.*)/i);
+      
+      const indicatorsMatch = resultText.match(/Indicators:\s*([\s\S]*)/i);
+      let indicators = [];
+      if (indicatorsMatch && indicatorsMatch[1]) {
+        indicators = indicatorsMatch[1]
+          .split('\n')
+          .map(line => line.replace(/^-\s*/, '').trim())
+          .filter(line => line.length > 0);
+      }
+
+      const parsedResult = {
+        probability: probabilityMatch ? parseInt(probabilityMatch[1], 10) : 88,
+        riskLevel: riskMatch ? riskMatch[1] : 'Error',
+        scamType: typeMatch ? typeMatch[1].trim() : "Unknown",
+        analysis: explanationMatch ? explanationMatch[1].trim() : "Analysis failed.",
+        indicators: indicators,
+        recommendations: []
+      };
+
+      await dbService.saveScanResult({ contentAnalyzed: scanContent, ...parsedResult });
+      
+      navigate('/scan', { state: { contentToScan: scanContent, platformChannel: activeTab, initialResult: parsedResult } });
+    } catch (err) {
+      navigate('/scan', { state: { 
+        contentToScan: scanContent, 
+        platformChannel: activeTab, 
+        initialResult: { 
+          probability: 0, 
+          riskLevel: 'Error',
+          analysis: '⚠️ Unable to analyze. Please try again.',
+          indicators: []
+        } 
+      }});
+    } finally {
+      setIsScanning(false);
     }
   };
 
@@ -41,7 +100,7 @@ export default function Home() {
         </div>
         
         <h1 className="animate-fade-in" style={{
-            fontSize: '4rem',
+            fontSize: 'clamp(2.5rem, 5vw, 4rem)',
             fontWeight: 800,
             lineHeight: 1.1,
             color: 'var(--text-main)',
@@ -64,11 +123,11 @@ export default function Home() {
         </p>
       </section>
 
-      {/* 2. Main Content Section (Two-column) */}
+      {/* 2. Main Content Section (Responsive Grid) */}
       <section className="animate-fade-in" style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', 
-          gap: '2rem', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', 
+          gap: '3rem', 
           maxWidth: '1200px', 
           width: '100%', 
           padding: '0 2rem', 
@@ -117,30 +176,42 @@ export default function Home() {
               rows={6}
               value={scanContent}
               onChange={(e) => setScanContent(e.target.value)}
-              style={{ resize: 'none', marginBottom: '1rem', flex: 1 }}
+              style={{ 
+                resize: 'none', 
+                marginBottom: '1.5rem', 
+                flex: 1, 
+                fontSize: '1.1rem',
+                padding: '1.25rem',
+                border: '2px solid var(--border-color)',
+                boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)'
+              }}
             />
             
-            <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 500 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '1.5rem', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 500 }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Lock size={14} /> No data stored</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><ShieldCheck size={14} /> Privacy protected</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Zap size={14} /> Real-time analysis</span>
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1.25rem', fontSize: '1.05rem', borderRadius: '8px' }}>
-              <Search size={20} /> Scan for Scams
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1.25rem', fontSize: '1.1rem', fontWeight: 700, borderRadius: '8px', opacity: isScanning ? 0.7 : 1, transition: 'all 0.3s ease' }} disabled={isScanning}>
+              {isScanning ? (
+                <>🔍 Analyzing message...</>
+              ) : (
+                <><Search size={20} /> SCAN FOR SCAMS</>
+              )}
             </button>
           </form>
 
           <div style={{ marginTop: '2rem' }}>
             <p style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '0.75rem' }}>Sample Test Scenarios</p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button onClick={() => handleSampleTest('URGENT: Your Bank Account has been locked. Click here to verify your identity: http://bank-secure-auth.com')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }}>
+              <button type="button" onClick={() => handleSampleTest('URGENT: Your Bank Account has been locked. Click here to verify your identity: http://bank-secure-auth.com')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }} disabled={isScanning}>
                 <Play size={14} /> Try Bank Scam
               </button>
-              <button onClick={() => handleSampleTest('Congratulations! You have won $10,000 in the Global Lottery. Reply YES to claim.')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }}>
-                <Play size={14} /> Try Lottery Scam
+              <button type="button" onClick={() => handleSampleTest('URGENT: Your OTP for transaction of $500 is 123456. Do not share. If you did not request this, click here to cancel: http://secure-cancel.com')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }} disabled={isScanning}>
+                <Play size={14} /> Try OTP Scam
               </button>
-              <button onClick={() => handleSampleTest('USPS: Your package delivery failed due to unpaid shipping fee of $1.99. Pay here: http://usps-tracking-failed.com')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }}>
+              <button type="button" onClick={() => handleSampleTest('USPS: Your package delivery failed due to unpaid shipping fee of $1.99. Pay here: http://usps-tracking-failed.com')} className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '20px' }} disabled={isScanning}>
                 <Play size={14} /> Try Delivery Scam
               </button>
             </div>

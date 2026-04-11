@@ -1,6 +1,6 @@
 import { Outlet, NavLink } from 'react-router-dom';
 import { Shield, Home, Search, BarChart3, AlertOctagon, BookOpen, Info } from 'lucide-react';
-import AIAssistant from './AIAssistant';
+
 
 export default function Layout() {
   return (
@@ -57,7 +57,7 @@ export default function Layout() {
         </section>
       </main>
 
-      <AIAssistant />
+
     </div>
   );
 }
