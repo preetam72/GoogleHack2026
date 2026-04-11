@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Network, Activity, Users, ShieldAlert, ShieldCheck, Mail, MessageSquare, Phone, Globe, ShoppingCart, Plus, ArrowUpRight, TrendingUp, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function ThreatDashboard() {
-  const [liveFeed, setLiveFeed] = useState([
+  const [liveFeed] = useState([
     { id: 1, platform: 'Email', title: 'Netflix Billing Error Phishing', risk: 'Critical' },
     { id: 2, platform: 'SMS', title: 'USPS Redelivery Link', risk: 'High Risk' },
     { id: 3, platform: 'Voice', title: 'Amazon Support Vishing', risk: 'High Risk' },
@@ -49,7 +49,7 @@ export default function ThreatDashboard() {
         </header>
 
         {/* 3. Stats Cards Section */}
-        <section className="animate-fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem', animationDelay: '0.2s' }}>
+        <section className="animate-fade-in grid-responsive-dynamic" style={{ marginBottom: '2.5rem', animationDelay: '0.2s' }}>
           <div className="panel" style={{ padding: '2rem' }}>
             <div style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Scams Detected</div>
             <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '1rem', lineHeight: 1 }}>1.2M+</div>
@@ -76,10 +76,10 @@ export default function ThreatDashboard() {
         </section>
 
         {/* 4. Middle Section */}
-        <section className="animate-fade-in" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '1.5rem', marginBottom: '2.5rem', animationDelay: '0.3s' }}>
+        <section className="animate-fade-in flex-responsive-split" style={{ marginBottom: '2.5rem', animationDelay: '0.3s' }}>
           
           {/* LEFT: Trending Scams */}
-          <div className="panel" style={{ padding: '2rem' }}>
+          <div className="panel" style={{ padding: '2rem', flex: 1.5 }}>
             <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <TrendingUp size={20} color="var(--accent-primary)" /> Trending Scams
             </h2>
@@ -108,7 +108,7 @@ export default function ThreatDashboard() {
           </div>
 
           {/* RIGHT: Threat Keywords */}
-          <div className="panel" style={{ padding: '2rem' }}>
+          <div className="panel" style={{ padding: '2rem', flex: 1 }}>
             <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Search size={20} color="var(--accent-primary)" /> Threat Keywords
             </h2>
@@ -132,10 +132,10 @@ export default function ThreatDashboard() {
             <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Monitoring global trends and your contributions.</p>
           </header>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+          <div className="flex-responsive-split">
             
             {/* LEFT: Global Threat Intelligence Feed */}
-            <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+            <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <Network size={18} color="var(--accent-primary)" /> Global Threat Intelligence
@@ -164,13 +164,13 @@ export default function ThreatDashboard() {
             </div>
 
             {/* RIGHT: My Reported Scams Table */}
-            <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
+            <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <ShieldAlert size={18} color="var(--accent-primary)" /> My Reported Scams
               </h3>
               
-              <div style={{ flex: 1 }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <div className="table-responsive-wrapper" style={{ flex: 1 }}>
+                <table style={{ width: '100%', minWidth: '400px', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                       <th style={{ padding: '1rem 0.5rem', fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.85rem' }}>Date</th>
@@ -212,13 +212,13 @@ export default function ThreatDashboard() {
 
       {/* 6. Footer (Global style) */}
       <footer style={{ width: '100%', borderTop: '1px solid var(--border-color)', padding: '2rem', background: '#FFFFFF' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontWeight: 600 }}>
-             <ShieldAlert size={20} color="var(--accent-primary)" style={{ visibility: 'hidden', position: 'absolute' }}/> {/* Dummy space */ }
+        <div className="section-padding" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontWeight: 600, flexWrap: 'wrap', justifyContent: 'center' }}>
+             <ShieldAlert size={20} color="var(--accent-primary)" style={{ display: 'none' }}/> {/* Dummy space */ }
              <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Network size={20} color="var(--accent-primary)"/> ScamShield AI</span> 
-             <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: '1rem', fontSize: '0.9rem' }}>© 2026 Protecting digital citizens.</span>
+             <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: '1rem', fontSize: '0.9rem', textAlign: 'center' }}>© 2026 Protecting digital citizens.</span>
           </div>
-          <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)', flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link to="#" style={{ textDecoration: 'none' }}>Privacy Policy</Link>
             <Link to="#" style={{ textDecoration: 'none' }}>Terms of Service</Link>
             <Link to="#" style={{ textDecoration: 'none' }}>Security Disclosure</Link>

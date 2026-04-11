@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Download, Share2, Activity, CheckCircle2, AlertCircle, Link2Off, Globe, 
   AlertTriangle, Link as LinkIcon, UserMinus, Shield, XSquare, Ban, 
   MessageSquareWarning, Code, Search, ShieldAlert, Loader2
 } from 'lucide-react';
-import { dbService } from '../lib/db';
 
 export default function ScamDetection() {
   const location = useLocation();
@@ -13,9 +12,8 @@ export default function ScamDetection() {
   const initialContent = location.state?.contentToScan || '';
   const initialPlatform = location.state?.platformChannel || 'Unknown Channel';
   
-  const [content, setContent] = useState(initialContent);
-  const [platformChannel, setPlatformChannel] = useState(initialPlatform);
-  const [result, setResult] = useState(location.state?.initialResult || null);
+  const platformChannel = initialPlatform;
+  const result = location.state?.initialResult || null;
 
   // Render Empty State if no content was provided
   if (!initialContent && !result) {

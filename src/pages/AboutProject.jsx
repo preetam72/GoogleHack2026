@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React from 'react';
 import { 
   ShieldCheck, Network, Cpu, ArrowRight, Lock, 
   Download, FileText, CheckCircle2, User
@@ -9,13 +9,13 @@ export default function AboutProject() {
     <div style={{ background: '#F8F9FA', minHeight: '100vh', display: 'flex', flexDirection: 'column', width: '100%' }}>
       
       {/* 1. Hero Section */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', paddingTop: '4rem', paddingBottom: '5rem', paddingLeft: '1.5rem', paddingRight: '1.5rem', display: 'flex', alignItems: 'center', gap: '3rem' }}>
+      <div className="flex-responsive-row section-padding" style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', paddingTop: '4rem', paddingBottom: '5rem' }}>
         
         <div style={{ flex: '1', paddingRight: '2rem' }}>
           <div style={{ background: '#FFEFE5', color: '#FF6B00', padding: '0.4rem 1rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.1em', display: 'inline-block', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
             OUR PURPOSE
           </div>
-          <h1 style={{ fontSize: '3.5rem', fontWeight: 800, color: '#1A1A1A', lineHeight: 1.1, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
+          <h1 className="mobile-text-hero" style={{ fontWeight: 800, color: '#1A1A1A', lineHeight: 1.1, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
             The Mission to <br/>Secure Every <br/>Connection
           </h1>
           <p style={{ color: '#666666', fontSize: '1.1rem', lineHeight: 1.6, marginBottom: '2.5rem' }}>
@@ -53,16 +53,16 @@ export default function AboutProject() {
 
       {/* 2. Our Story Section */}
       <div style={{ background: '#FFFFFF', padding: '6rem 0' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', paddingLeft: '1.5rem', paddingRight: '1.5rem', display: 'flex', gap: '4rem' }}>
+        <div className="flex-responsive-row section-padding" style={{ maxWidth: '1200px', margin: '0 auto', alignItems: 'flex-start' }}>
           <div style={{ width: '200px', flexShrink: 0 }}>
             <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1A1A1A', marginBottom: '1rem', letterSpacing: '-0.02em' }}>Our Story</h2>
             <div style={{ borderBottom: '3px solid #D62828', width: '40px' }}></div>
           </div>
           <div style={{ flex: 1 }}>
-            <h3 style={{ fontSize: '1.6rem', fontWeight: 600, color: '#1A1A1A', lineHeight: 1.4, marginBottom: '2.5rem', maxWidth: '800px' }}>
+            <h3 className="mobile-text-h2" style={{ fontWeight: 600, color: '#1A1A1A', lineHeight: 1.4, marginBottom: '2.5rem', maxWidth: '800px' }}>
               ScamShield AI was born from a simple realization: the tools used by scammers were evolving faster than the tools built to stop them.
             </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem' }}>
+            <div className="grid-responsive-2">
               <p style={{ color: '#666666', fontSize: '1rem', lineHeight: 1.7 }}>
                 Founded in 2022 by a collective of cybersecurity veterans and neural network researchers, we set out to create a proactive defense mechanism. We noticed that while firewall and antivirus software protected machines, there was a massive vulnerability in human-to-human digital interaction.
               </p>
@@ -76,15 +76,15 @@ export default function AboutProject() {
 
       {/* 3. Our Technology Section */}
       <div style={{ background: '#F8F9FA', padding: '6rem 0' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', paddingLeft: '1.5rem', paddingRight: '1.5rem' }}>
+        <div className="section-padding" style={{ maxWidth: '1200px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-            <h2 style={{ fontSize: '2.2rem', fontWeight: 800, color: '#1A1A1A', marginBottom: '1rem', letterSpacing: '-0.02em' }}>Our Technology</h2>
+            <h2 className="mobile-text-h1" style={{ fontWeight: 800, color: '#1A1A1A', marginBottom: '1rem', letterSpacing: '-0.02em' }}>Our Technology</h2>
             <p style={{ color: '#666666', fontSize: '1.1rem', maxWidth: '600px', margin: '0 auto' }}>
               Precision engineering meets editorial clarity. We treat security data as high-end visual content.
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', marginBottom: '1.5rem' }}>
+          <div className="grid-responsive-3" style={{ marginBottom: '1.5rem' }}>
             
             <div style={{ background: '#FFFFFF', borderRadius: '24px', padding: '2.5rem', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #F0F0F0', display: 'flex', flexDirection: 'column' }}>
               <div style={{ background: '#FFF3EB', width: '48px', height: '48px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
@@ -141,7 +141,7 @@ export default function AboutProject() {
 
       {/* 4. Trust & Transparency */}
       <div style={{ background: '#FFFFFF', padding: '6rem 0' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', paddingLeft: '1.5rem', paddingRight: '1.5rem', display: 'flex', gap: '4rem', alignItems: 'center' }}>
+        <div className="flex-responsive-row section-padding" style={{ maxWidth: '1200px', margin: '0 auto' }}>
           
           <div style={{ flex: '1', paddingRight: '2rem' }}>
             <h2 style={{ fontSize: '2.2rem', fontWeight: 800, color: '#1A1A1A', marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>Trust & Transparency</h2>

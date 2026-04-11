@@ -57,7 +57,8 @@ export default function Home() {
       await dbService.saveScanResult({ contentAnalyzed: scanContent, ...parsedResult });
       
       navigate('/scan', { state: { contentToScan: scanContent, platformChannel: activeTab, initialResult: parsedResult } });
-    } catch (err) {
+    } catch (error) {
+      console.error(error);
       navigate('/scan', { state: { 
         contentToScan: scanContent, 
         platformChannel: activeTab, 
@@ -124,13 +125,9 @@ export default function Home() {
       </section>
 
       {/* 2. Main Content Section (Responsive Grid) */}
-      <section className="animate-fade-in" style={{ 
-          display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', 
-          gap: '3rem', 
+      <section className="animate-fade-in section-padding grid-responsive-dynamic" style={{ 
           maxWidth: '1200px', 
           width: '100%', 
-          padding: '0 2rem', 
           margin: '0 auto 6rem',
           animationDelay: '0.3s'
       }}>
@@ -138,7 +135,7 @@ export default function Home() {
         {/* LEFT SIDE: Scanner Card */}
         <div className="panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
           
-          <div style={{ display: 'flex', borderBottom: '1px solid var(--border-color)', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', borderBottom: '1px solid var(--border-color)', marginBottom: '1.5rem' }}>
             {['SMS', 'Email', 'Website', 'Social Media'].map(tab => (
               <button 
                 key={tab}
@@ -260,7 +257,7 @@ export default function Home() {
       <section className="animate-fade-in" style={{ 
           width: '100%', 
           background: 'linear-gradient(135deg, #1A1A1A, #3A1A05)', 
-          padding: '5rem 2rem', 
+          padding: '5rem 1.5rem', 
           color: '#FFFFFF',
           textAlign: 'center',
           animationDelay: '0.4s'
@@ -277,11 +274,11 @@ export default function Home() {
 
       {/* 5. Footer */}
       <footer style={{ width: '100%', borderTop: '1px solid var(--border-color)', padding: '2rem', background: '#FFFFFF' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontWeight: 600 }}>
-             <Shield size={20} color="var(--accent-primary)" /> ScamShield AI <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: '1rem', fontSize: '0.9rem' }}>© 2026 Protecting digital citizens.</span>
+        <div className="section-padding" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontWeight: 600, flexWrap: 'wrap', justifyContent: 'center' }}>
+             <Shield size={20} color="var(--accent-primary)" /> ScamShield AI <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: '1rem', fontSize: '0.9rem', textAlign: 'center' }}>© 2026 Protecting digital citizens.</span>
           </div>
-          <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)', flexWrap: 'wrap', justifyContent: 'center' }}>
             <a href="#" style={{ hover: { color: 'var(--accent-primary)' } }}>Privacy Policy</a>
             <a href="#" style={{ hover: { color: 'var(--accent-primary)' } }}>Terms of Service</a>
             <a href="#" style={{ hover: { color: 'var(--accent-primary)' } }}>Security Disclosure</a>

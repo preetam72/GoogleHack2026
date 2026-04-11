@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React from 'react';
 import { 
   Shield, Mail, Phone, Bitcoin, MessageSquare, BrainCircuit, 
   ArrowRight, Clock, Eye, AlertTriangle, PlayCircle
@@ -9,21 +9,21 @@ export default function LearnScams() {
     <div style={{ background: '#FAFAFA', minHeight: '100vh', paddingBottom: '6rem' }}>
       
       {/* 1. Hero Section */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '3rem', paddingBottom: '4rem', paddingLeft: '1.5rem', paddingRight: '1.5rem' }}>
-        <div style={{ background: '#FFFFFF', borderRadius: '32px', padding: '5rem 4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 10px 40px rgba(0,0,0,0.03)', border: '1px solid #F0F0F0' }}>
+      <div className="section-padding" style={{ maxWidth: '1200px', margin: '0 auto', paddingTop: '3rem', paddingBottom: '4rem' }}>
+        <div className="flex-responsive-row" style={{ background: '#FFFFFF', borderRadius: '32px', padding: '5rem 4rem', boxShadow: '0 10px 40px rgba(0,0,0,0.03)', border: '1px solid #F0F0F0' }}>
           
           <div style={{ flex: '1', maxWidth: '500px' }}>
             <div style={{ color: '#D62828', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.1em', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
               KNOWLEDGE IS ARMOR
             </div>
-            <h1 style={{ fontSize: '4rem', fontWeight: 800, color: '#1A1A1A', lineHeight: 1.1, marginBottom: '1.5rem', letterSpacing: '-0.03em' }}>
+            <h1 className="mobile-text-hero" style={{ fontWeight: 800, color: '#1A1A1A', lineHeight: 1.1, marginBottom: '1.5rem', letterSpacing: '-0.03em' }}>
               Master the Art of <br />
               <span style={{ color: '#FF6B00' }}>Digital Self-Defense</span>
             </h1>
             <p style={{ color: '#666666', fontSize: '1.15rem', lineHeight: 1.6, marginBottom: '2.5rem' }}>
               The best defense against modern scams isn't just software—it's intelligence. Explore our curated hub of cybersecurity patterns and stay two steps ahead of threat actors.
             </p>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <button style={{ background: '#FF6B00', color: '#FFFFFF', border: 'none', padding: '1rem 2rem', borderRadius: '30px', fontWeight: 700, fontSize: '1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', boxShadow: '0 4px 15px rgba(255,107,0,0.3)' }}>
                 Explore Guide <ArrowRight size={18} />
               </button>
@@ -33,7 +33,7 @@ export default function LearnScams() {
             </div>
           </div>
 
-          <div style={{ flex: '1', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div className="hide-on-mobile" style={{ flex: '1', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             {/* Massive Peach Target Graphic */}
             <div style={{ position: 'relative', width: '300px', height: '300px', borderRadius: '50%', background: '#FFF3EB', border: '2px dashed #FFCFB3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <div style={{ position: 'absolute', width: '220px', height: '220px', borderRadius: '50%', background: '#FFE4D1' }}></div>
@@ -45,11 +45,11 @@ export default function LearnScams() {
       </div>
 
       {/* 2. Core Threat Domains */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', paddingLeft: '1.5rem', paddingRight: '1.5rem', marginBottom: '5rem' }}>
-        <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#1A1A1A', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>Core Threat Domains</h2>
+      <div className="section-padding" style={{ maxWidth: '1200px', margin: '0 auto', marginBottom: '5rem' }}>
+        <h2 className="mobile-text-h2" style={{ fontWeight: 800, color: '#1A1A1A', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>Core Threat Domains</h2>
         <p style={{ color: '#666666', fontSize: '1.05rem', marginBottom: '2.5rem' }}>Detailed analysis of current attack vectors and patterns.</p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+        <div className="grid-responsive-3">
           
           {/* Phishing */}
           <div style={{ background: '#FFFFFF', borderRadius: '24px', padding: '2.5rem', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #F0F0F0', display: 'flex', flexDirection: 'column' }}>
@@ -140,7 +140,7 @@ export default function LearnScams() {
           </div>
 
           {/* Social Engineering (Spans 2 columns) */}
-          <div style={{ gridColumn: 'span 2', background: '#FFFFFF', borderRadius: '24px', padding: '2.5rem', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #F0F0F0', display: 'flex' }}>
+          <div className="col-span-mobile-full flex-responsive-split" style={{ gridColumn: 'span 2', background: '#FFFFFF', borderRadius: '24px', padding: '2.5rem', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #F0F0F0' }}>
             <div style={{ flex: '1', paddingRight: '2rem' }}>
               <div style={{ background: '#FFF3EB', width: '48px', height: '48px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem' }}>
                 <BrainCircuit color="#FF6B00" />
@@ -178,13 +178,14 @@ export default function LearnScams() {
       </div>
 
       {/* 3. Latest Intelligence */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', paddingLeft: '1.5rem', paddingRight: '1.5rem', marginBottom: '5rem' }}>
-        <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#1A1A1A', marginBottom: '2.5rem', letterSpacing: '-0.02em' }}>Latest Intelligence</h2>
+      <div className="section-padding" style={{ maxWidth: '1200px', margin: '0 auto', marginBottom: '5rem' }}>
+        <h2 className="mobile-text-h2" style={{ fontWeight: 800, color: '#1A1A1A', marginBottom: '2.5rem', letterSpacing: '-0.02em' }}>Latest Intelligence</h2>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(350px, 1fr) 1.2fr', gap: '1.5rem' }}>
+        <div className="flex-responsive-split">
           
           {/* Main Dark Deep Dive Feature */}
           <div style={{ 
+            flex: 1,
             background: '#0F172A', 
             borderRadius: '24px', 
             padding: '2.5rem', 
@@ -218,7 +219,7 @@ export default function LearnScams() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', flex: 1.2 }}>
             
             {/* Top Wide Text Card */}
             <div style={{ background: '#FFFFFF', borderRadius: '24px', padding: '2.5rem', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #F0F0F0', flex: '1' }}>
@@ -233,7 +234,7 @@ export default function LearnScams() {
             </div>
 
             {/* Bottom Stack: Teal & Grey Info cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', flex: '1' }}>
+            <div className="grid-responsive-2" style={{ flex: '1' }}>
               
               <div style={{ background: '#A7F3D0', borderRadius: '24px', padding: '2rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#064E3B', lineHeight: 1.4 }}>5 Quick Tips for Secure Browsing</h3>
@@ -281,7 +282,7 @@ export default function LearnScams() {
                <Shield size={14} /> KNOWLEDGE ASSESSMENT
             </div>
 
-            <h2 style={{ fontSize: '3.5rem', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.1, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
+            <h2 className="mobile-text-hero" style={{ fontWeight: 800, color: '#FFFFFF', lineHeight: 1.1, marginBottom: '1.5rem', letterSpacing: '-0.02em' }}>
               Are You Unscammable? Put Your Instincts to the Test
             </h2>
 
