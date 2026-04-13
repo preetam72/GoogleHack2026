@@ -10,69 +10,81 @@ export default function Home() {
 
   const [isScanning, setIsScanning] = useState(false);
 
-  const handleScan = async (e) => {
-    e.preventDefault();
-    if (!scanContent.trim() || isScanning) return;
-    
-    setIsScanning(true);
-    try {
-      const response = await fetch('http://localhost:3000/scan', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message: scanContent }),
-      });
+ const handleScan = async (e) => {
+  e.preventDefault();
 
-      if (!response.ok) {
-        throw new Error('Something went wrong');
-      }
+  if (!scanContent.trim() || isScanning) return;
 
-      const data = await response.json();
-      const resultText = data.result;
-      
-      const probabilityMatch = resultText.match(/Scam Probability:\s*(\d+)%/i);
-      const riskMatch = resultText.match(/Risk Level:\s*(Low|Medium|High)/i);
-      const typeMatch = resultText.match(/Scam Type:\s*(.*)/i);
-      const explanationMatch = resultText.match(/Explanation:\s*(.*)/i);
-      
-      const indicatorsMatch = resultText.match(/Indicators:\s*([\s\S]*)/i);
-      let indicators = [];
-      if (indicatorsMatch && indicatorsMatch[1]) {
-        indicators = indicatorsMatch[1]
-          .split('\n')
-          .map(line => line.replace(/^-\s*/, '').trim())
-          .filter(line => line.length > 0);
-      }
+  setIsScanning(true);
 
-      const parsedResult = {
-        probability: probabilityMatch ? parseInt(probabilityMatch[1], 10) : 88,
-        riskLevel: riskMatch ? riskMatch[1] : 'Error',
-        scamType: typeMatch ? typeMatch[1].trim() : "Unknown",
-        analysis: explanationMatch ? explanationMatch[1].trim() : "Analysis failed.",
-        indicators: indicators,
-        recommendations: []
-      };
+  try {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message: scanContent }),
+    });
 
-      await dbService.saveScanResult({ contentAnalyzed: scanContent, ...parsedResult });
-      
-      navigate('/scan', { state: { contentToScan: scanContent, platformChannel: activeTab, initialResult: parsedResult } });
-    } catch (error) {
-      console.error(error);
-      navigate('/scan', { state: { 
-        contentToScan: scanContent, 
-        platformChannel: activeTab, 
-        initialResult: { 
-          probability: 0, 
-          riskLevel: 'Error',
-          analysis: '⚠️ Unable to analyze. Please try again.',
-          indicators: []
-        } 
-      }});
-    } finally {
-      setIsScanning(false);
+    const data = await response.json(); // ✅ always parse
+
+    const resultText = data.result || "";
+
+    const probabilityMatch = resultText.match(/Scam Probability:\s*(\d+)%/i);
+    const riskMatch = resultText.match(/Risk Level:\s*(Low|Medium|High)/i);
+    const typeMatch = resultText.match(/Scam Type:\s*(.*)/i);
+    const explanationMatch = resultText.match(/Explanation:\s*(.*)/i);
+
+    const indicatorsMatch = resultText.match(/Indicators:\s*([\s\S]*)/i);
+
+    let indicators = [];
+    if (indicatorsMatch && indicatorsMatch[1]) {
+      indicators = indicatorsMatch[1]
+        .split("\n")
+        .map((line) => line.replace(/^-\s*/, "").trim())
+        .filter((line) => line.length > 0);
     }
-  };
+
+    const parsedResult = {
+      probability: probabilityMatch ? parseInt(probabilityMatch[1]) : 50,
+      riskLevel: riskMatch ? riskMatch[1] : "Medium",
+      scamType: typeMatch ? typeMatch[1].trim() : "Unknown",
+      analysis: explanationMatch ? explanationMatch[1].trim() : "Fallback analysis",
+      indicators,
+      recommendations: [],
+    };
+
+    await dbService.saveScanResult({
+      contentAnalyzed: scanContent,
+      ...parsedResult,
+    });
+
+    navigate("/scan", {
+      state: {
+        contentToScan: scanContent,
+        platformChannel: activeTab,
+        initialResult: parsedResult,
+      },
+    });
+  } catch (error) {
+    console.error("Frontend Error:", error);
+
+    navigate("/scan", {
+      state: {
+        contentToScan: scanContent,
+        platformChannel: activeTab,
+        initialResult: {
+          probability: 0,
+          riskLevel: "Error",
+          analysis: "⚠️ System failed. Try again.",
+          indicators: [],
+        },
+      },
+    });
+  } finally {
+    setIsScanning(false);
+  }
+};
 
   const handleSampleTest = (sampleText) => {
     setScanContent(sampleText);
