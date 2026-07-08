@@ -12,6 +12,7 @@ export default function ScamDetection() {
   const initialContent = location.state?.contentToScan || '';
   const initialPlatform = location.state?.platformChannel || 'Unknown';
   const result = location.state?.initialResult || null;
+  const uploadedImage = location.state?.uploadedImage || null;
 
   const probability = result?.probability ?? 0;
   const circumference = 2 * Math.PI * 54;
@@ -118,7 +119,7 @@ export default function ScamDetection() {
         </div>
 
         {/* ── Row 1: Threat Score + Technical Breakdown ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,2fr)', gap: '1.25rem', marginBottom: '1.25rem' }}>
+        <div className="grid-responsive-dynamic" style={{ marginBottom: '1.25rem' }}>
 
           {/* Threat Score Card */}
           <div style={{ background: '#fff', borderRadius: '16px', padding: '2rem', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', position: 'relative' }}>
@@ -171,7 +172,7 @@ export default function ScamDetection() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid-responsive-dynamic" style={{ gap: '1rem' }}>
               {[
                 {
                   label: 'AI HEURISTICS',
@@ -237,7 +238,7 @@ export default function ScamDetection() {
         </div>
 
         {/* ── Row 3: Remediation Path + Analyzed Payload ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1.25rem' }}>
+        <div className="grid-responsive-2" style={{ gap: '1.25rem' }}>
 
           {/* Remediation Path */}
           <div style={{ background: '#1A1A1A', borderRadius: '16px', padding: '2rem', color: '#fff', display: 'flex', flexDirection: 'column' }}>
@@ -282,10 +283,15 @@ export default function ScamDetection() {
               </div>
             </div>
 
-            <div style={{ background: '#111', margin: '1.25rem 1.25rem 0', borderRadius: '10px', padding: '1.25rem', flex: 1 }}>
+            <div style={{ background: '#111', margin: '1.25rem 1.25rem 0', borderRadius: '10px', padding: '1.25rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
               <div style={{ color: '#4B5563', fontSize: '0.75rem', fontFamily: 'monospace', marginBottom: '0.75rem' }}>
                 // Raw Metadata: {initialPlatform.toUpperCase()}_INCOMING
               </div>
+              {uploadedImage ? (
+                <div style={{ width: '100%', height: '180px', borderRadius: '6px', overflow: 'hidden', background: '#222', display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '1rem', border: '1px solid #333' }}>
+                  <img src={uploadedImage} alt="Scanned Screenshot Source" style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+                </div>
+              ) : null}
               <div style={{ color: '#D1D5DB', fontSize: '0.83rem', fontFamily: 'monospace', lineHeight: 1.65, wordBreak: 'break-all' }}>
                 &ldquo;{highlightIndicators(initialContent || 'No content provided.', result?.indicators)}&rdquo;
               </div>
